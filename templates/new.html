@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}New request · {{ org_name }}{% endblock %}
+
+{% block content %}
+<section class="narrow">
+  <p class="eyebrow">Submit</p>
+  <h1>What do you need <span class="grad">help with?</span></h1>
+
+  <form method="post" class="panel form" novalidate>
+    <label>Title
+      <input name="title" value="{{ form.title }}" maxlength="120" placeholder="e.g. Projector not working in Room 204">
+      {% if errors.title %}<small class="err">{{ errors.title }}</small>{% endif %}
+    </label>
+
+    <label>Details
+      <textarea name="description" rows="5" maxlength="2000" placeholder="Tell us what happened, where, and since when.">{{ form.description }}</textarea>
+      {% if errors.description %}<small class="err">{{ errors.description }}</small>{% endif %}
+    </label>
+
+    <div class="row">
+      <label>Your name
+        <input name="requester_name" value="{{ form.requester_name }}" maxlength="80">
+        {% if errors.requester_name %}<small class="err">{{ errors.requester_name }}</small>{% endif %}
+      </label>
+      <label>Email
+        <input name="requester_email" type="email" value="{{ form.requester_email }}" maxlength="120">
+        {% if errors.requester_email %}<small class="err">{{ errors.requester_email }}</small>{% endif %}
+      </label>
+    </div>
+
+    <fieldset>
+      <legend>Category</legend>
+      <div class="pick">
+        {% for c in CATEGORIES %}
+        <label class="pill-radio">
+          <input type="radio" name="category" value="{{ c }}" {{ 'checked' if form.category == c }}>
+          <span>{{ c }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Priority</legend>
+      <div class="pick">
+        {% for p in PRIORITIES %}
+        <label class="pill-radio prio-{{ p|lower }}">
+          <input type="radio" name="priority" value="{{ p }}" {{ 'checked' if form.priority == p }}>
+          <span>{{ p }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    <button class="btn primary big" type="submit">Submit request</button>
+  </form>
+</section>
+{% endblock %}

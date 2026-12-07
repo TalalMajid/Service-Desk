@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Track · {{ org_name }}{% endblock %}
+
+{% block content %}
+<section class="narrow">
+  <p class="eyebrow">Track</p>
+  <h1>Where's my <span class="grad">request?</span></h1>
+
+  <form class="panel track-form" method="get" action="{{ url_for('track') }}">
+    <input name="code" value="{{ code }}" placeholder="SR-XXXXX" autocomplete="off" required>
+    <button class="btn primary" type="submit">Track</button>
+  </form>
+
+  {% if not_found %}
+    <div class="panel notice">No request found for <code>{{ code }}</code>. Check the code and try again.</div>
+  {% endif %}
+
+  {% if req %}
+  {% set idx = STATUSES.index(req.status) %}
+  {% set last = STATUSES|length - 1 %}
+  <div class="panel detail">
+    <div class="detail-head">
+      <span class="code big">{{ req.code }}</span>
+      <span class="pill p-{{ req.priority|lower }}">{{ req.priority }}</span>
+    </div>
+    <h2>{{ req.title }}</h2>
+    <p class="body">{{ req.description }}</p>
+
+    <ol class="stepper">
+      {% for s in STATUSES %}
+      <li class="{{ 'done' if (loop.index0 < idx or idx == last) else ('current' if loop.index0 == idx else '') }}">
+        <span>{{ loop.index }}</span>{{ s }}
+      </li>
+      {% endfor %}
+    </ol>
+
+    <dl class="facts">
+      <div><dt>Category</dt><dd>{{ req.category }}</dd></div>
+      <div><dt>Requested by</dt><dd>{{ req.requester_name }}</dd></div>
+      <div><dt>Submitted</dt><dd>{{ req.created_at.strftime('%d %b %Y, %H:%M') }}</dd></div>
+      <div><dt>Last update</dt><dd>{{ req.updated_at|ago }}</dd></div>
+    </dl>
+
+    <h3 class="tl-title">History</h3>
+    <ul class="timeline">
+      {% for e in events %}
+      <li>
+        <strong>{{ e.status }}</strong>
+        <span>{{ e.note }}</span>
+        <time>{{ e.created_at.strftime('%d %b, %H:%M') }}</time>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

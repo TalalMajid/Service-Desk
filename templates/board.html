@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Board · {{ org_name }}{% endblock %}
+
+{% block content %}
+{% macro move(code, to, label, cls='') %}
+<form method="post" action="{{ url_for('update_status', code=code) }}">
+  <input type="hidden" name="status" value="{{ to }}">
+  <button type="submit" class="btn tiny {{ cls }}">{{ label }}</button>
+</form>
+{% endmacro %}
+
+<section class="hero">
+  <div>
+    <p class="eyebrow">Live desk</p>
+    <h1>Every request, <span class="grad">one glance.</span></h1>
+    <p class="sub">Staff board. Move requests across the lanes as work progresses. Requesters can follow along with their tracking code.</p>
+  </div>
+  <a class="btn primary" href="{{ url_for('new_request') }}">+ New request</a>
+</section>
+
+<section class="stats">
+  <div class="stat"><span class="num" data-count="{{ stats.total }}">{{ stats.total }}</span><span class="lbl">Total requests</span></div>
+  <div class="stat"><span class="num" data-count="{{ stats.open }}">{{ stats.open }}</span><span class="lbl">Open</span></div>
+  <div class="stat danger"><span class="num" data-count="{{ stats.urgent }}">{{ stats.urgent }}</span><span class="lbl">Urgent &amp; open</span></div>
+  <div class="stat good"><span class="num" data-count="{{ stats.done }}">{{ stats.done }}</span><span class="lbl">Completed</span></div>
+</section>
+
+<section class="toolbar">
+  <input id="search" type="search" placeholder="Search title, code, name…   ( / )" autocomplete="off">
+  <div class="chips" id="priorityChips">
+    <button type="button" class="chip active" data-priority="all">All</button>
+    {% for p in PRIORITIES|reverse %}
+      <button type="button" class="chip" data-priority="{{ p }}">{{ p }}</button>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="board">
+  {% for status in STATUSES %}
+  <div class="lane" data-lane="{{ status|lower|replace(' ', '-') }}">
+    <header class="lane-head">
+      <span class="dot"></span>
+      <h2>{{ status }}</h2>
+      <span class="count">{{ columns[status]|length }}</span>
+    </header>
+    <div class="lane-body">
+      {% for r in columns[status] %}
+      <article class="card" data-priority="{{ r.priority }}"
+               data-search="{{ (r.code ~ ' ' ~ r.title ~ ' ' ~ r.requester_name ~ ' ' ~ r.category)|lower }}">
+        <div class="card-top">
+          <a class="code" href="{{ url_for('track_detail', code=r.code) }}">{{ r.code }}</a>
+          <span class="pill p-{{ r.priority|lower }}">{{ r.priority }}</span>
+        </div>
+        <h3>{{ r.title }}</h3>
+        <p class="desc">{{ r.description|truncate(110) }}</p>
+        <div class="meta">
+          <span class="tag">{{ r.category }}</span>
+          <span>{{ r.requester_name }}</span>
+          <span>{{ r.created_at|ago }}</span>
+        </div>
+        <div class="card-actions">
+          {% if status == 'Pending' %}
+            {{ move(r.code, 'In Progress', 'Start work', 'primary') }}
+          {% elif status == 'In Progress' %}
+            {{ move(r.code, 'Completed', 'Mark done', 'primary') }}
+            {{ move(r.code, 'Pending', 'Back', 'ghost') }}
+          {% else %}
+            {{ move(r.code, 'In Progress', 'Reopen', 'ghost') }}
+          {% endif %}
+        </div>
+      </article>
+      {% else %}
+      <p class="empty">Nothing here yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+</section>
+{% endblock %}

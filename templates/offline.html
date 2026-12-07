@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Database offline · {{ org_name }}{% endblock %}
+
+{% block content %}
+<section class="narrow">
+  <div class="panel offline">
+    <p class="eyebrow">Service notice</p>
+    <h1>The database is <span class="grad">not reachable.</span></h1>
+    <p class="sub">The web app is running, but it couldn't connect to PostgreSQL at
+      <code>{{ db_host }}:{{ db_port }}</code>.</p>
+    <p class="sub">If you're running containers by hand, make sure the database container is started and on the same Docker network.
+      Then refresh this page.</p>
+    <a class="btn primary" href="{{ url_for('board') }}">Retry</a>
+  </div>
+</section>
+{% endblock %}
